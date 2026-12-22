@@ -56,6 +56,7 @@ class ClaudeCodeAdapter(Adapter):
         cwd = None
         t_first = t_last = None
         first_user = None
+        seen = set()
         n = 0
         for i, obj in iter_jsonl(path):
             if cwd is None and obj.get("cwd"):
@@ -71,7 +72,12 @@ class ClaudeCodeAdapter(Adapter):
             text = content_to_text(msg.get("content", "")).strip()
             if not text:
                 continue
+            # One reply spans several lines that share message.id. The first keeps
+            # that id (saved topic packs refer to it); the rest use their own.
             muid = first_nonempty(msg.get("id"), obj.get("uuid"), f"L{i}")
+            if muid in seen:
+                muid = obj.get("uuid") or f"L{i}"
+            seen.add(muid)
             if role == "user" and first_user is None:
                 first_user = text[:90]
             n += 1

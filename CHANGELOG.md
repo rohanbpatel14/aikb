@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+**Fixed**
+- Claude Code replies were mostly missing from the index. Claude Code writes one reply as several transcript lines that share a message ID, and only the first line was stored, often the thinking and not the answer. Every line is now stored. Run `aikb index` once with `--reindex` on an existing index to add the lost text; saved topic packs keep working.
+
 ## 0.2.0
 
 **Added**
